@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教養マップ:著名人に学ぶジャンルとステップ</title>
+<style>
+:root{--fg:#1f1e1c;--muted:#6b6a65;--bg:#faf9f5;--panel:#fff;--line:#e3e1d9;--accent:#3b6fb6;--bad:#b3261e;--pop:#fff;--shadow:0 4px 16px rgba(0,0,0,.12);--radius:10px}
+@media (prefers-color-scheme:dark){:root{--fg:#ecebe6;--muted:#a3a29b;--bg:#1c1b19;--panel:#262523;--line:#3b3a36;--accent:#7fa8e0;--bad:#f2b8b5;--pop:#302f2c;--shadow:0 4px 16px rgba(0,0,0,.5)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;font-size:16px;line-height:1.5}
+.ky{max-width:960px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:32px}
+.ky-title{font-family:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;font-weight:400;font-size:28px;margin:0 0 12px}
+.ky-lead{font-size:18px;margin:0 0 12px;line-height:1.6}
+.ky-note{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+.ky-h2{font-size:18px;font-weight:600;margin:0 0 4px}
+.ky-h3{font-size:16px;font-weight:600;margin:20px 0 12px}
+.ky-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.ky-sec{display:flex;flex-direction:column;gap:12px}
+.ky-heatbox{position:relative;min-height:260px}
+.ky-hrow{display:grid;grid-template-columns:6.4em repeat(9,minmax(0,1fr));gap:2px;align-items:center;width:100%;margin:0 0 2px;padding:2px;border:1px solid transparent;border-radius:var(--radius);background:none;color:inherit;font:inherit;text-align:left}
+.ky-hbtn{cursor:pointer}
+.ky-hbtn[aria-pressed="true"]{border-color:var(--fg)}
+.ky-hname{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ky-hhead{font-size:13px;color:var(--muted);text-align:center;white-space:nowrap}
+.ky-cell{text-align:center;font-size:13px;font-variant-numeric:tabular-nums;padding:6px 0;border-radius:3px}
+.ky-tip{position:absolute;z-index:2;pointer-events:none;background:var(--pop);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--radius);padding:4px 8px;font-size:13px;max-width:90%}
+.ky-pname{font-family:"Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif;font-weight:400;font-size:20px;margin:0}
+.ky-meta{font-size:13px;color:var(--muted);margin:2px 0 12px}
+.ky-chip{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:0 4px 4px 0}
+.ky-p{margin:4px 0 0;line-height:1.6}
+.ky-bar{display:grid;grid-template-columns:8.2em minmax(0,1fr) 1.4em;gap:8px;align-items:center;margin-bottom:6px;font-size:13px}
+.ky-track{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.ky-fill{height:100%;border-radius:5px;background:var(--accent)}
+.ky-num{text-align:right;font-variant-numeric:tabular-nums}
+.ky-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.ky-step{border-left:2px solid var(--line);padding-left:12px}
+.ky-stitle{font-weight:600;margin:2px 0}
+.ky-sdetail{margin:0;line-height:1.6;color:var(--muted);font-size:13px}
+.ky-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.ky-gname{font-weight:600;margin:0 0 4px}
+.ky-label{color:var(--muted);font-size:13px;margin:12px 0 0}
+.ky-text{margin:0;line-height:1.6;font-size:13px}
+.ky-selrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ky-select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:6px 10px}
+.ky-foot{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="ky">
+<header>
+<h1 class="ky-title">教養マップ:著名人に学ぶジャンルとステップ</h1>
+<p class="ky-lead">取り上げた<span id="hl-people">—</span>人は全員が<span id="hl-min">—</span>つ以上のジャンルを深めており、最も多くの人に共通するのは<b id="hl-genre">—</b>(<span id="hl-count">—</span>人)です。</p>
+<p class="ky-note">スコア(1〜5)は伝記的な事実をもとにClaudeが付けた編集上の目安で、測定値ではありません。4以上を「深めた」と数えています。人選が変われば結果も変わります。</p>
+</header>
+<section class="ky-sec" id="map">
+<h2 class="ky-h2">誰がどのジャンルを深めたか</h2>
+<p class="ky-note">色が濃いほど深く取り組んだジャンルです。行を選ぶと、下の人物が切り替わります。</p>
+<div class="ky-card ky-heatbox" id="heat"></div>
+</section>
+<section class="ky-sec" id="person">
+<h2 class="ky-h2">人物ごとの学びの軌跡</h2>
+<div class="ky-selrow"><label class="ky-note" for="ky-person">人物を選ぶ</label><select class="ky-select" id="ky-person" aria-label="人物"></select></div>
+<div class="ky-card">
+<div id="profile"></div>
+<h3 class="ky-h3">ジャンル別の深さ(5段階)</h3>
+<div id="bars"></div>
+<h3 class="ky-h3">たどったステップ</h3>
+<ol class="ky-list" id="steps"></ol>
+</div>
+</section>
+<section class="ky-sec" id="genres">
+<h2 class="ky-h2">9つのジャンルと、それぞれの入口</h2>
+<p class="ky-note">深めた人が多い順に並べています。</p>
+<div class="ky-grid" id="genre-cards"></div>
+</section>
+<section class="ky-sec" id="roadmap">
+<h2 class="ky-h2">共通パターンから組んだ5ステップ</h2>
+<p class="ky-note">8人の歩みに繰り返し現れる流れを、自分の学びに移しやすい順に並べた提案です。</p>
+<ol class="ky-list" id="roadmap-list"></ol>
+</section>
+<p class="ky-foot">データは <code>data/</code> フォルダのJSONにあります。</p>
+</div>
+<script src="data.js"></script>
+<script>
+(function(){
+var D=window.KYOYO_DATA||{};
+var genres=D.genres||[],people=D.people||[],scores=D.scores||[],steps=D.steps||[],road=D.roadmap||[];
+function $(id){return document.getElementById(id);}
+function mk(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined&&text!==null)e.textContent=String(text);return e;}
+function deep(s){return Number(s.score)>=4;}
+function scoreOf(person,genre){return scores.find(function(x){return x.person===person&&x.genre===genre;});}
+// ジャンル別の集計:スコア4以上の人数と平均
+var summary=genres.map(function(g){var r=scores.filter(function(s){return s.genre===g.genre;});var avg=r.length?Math.round(r.reduce(function(a,s){return a+Number(s.score);},0)/r.length*10)/10:0;return {genre:g.genre,deep:r.filter(deep).length,avg:avg};}).sort(function(a,b){return b.deep-a.deep||b.avg-a.avg;});
+var cur=people[0]?people[0].person:null;
+function headline(){
+if(!people.length||!summary.length)return;
+var per=people.map(function(p){return scores.filter(function(s){return s.person===p.person&&deep(s);}).length;});
+$('hl-people').textContent=people.length;$('hl-min').textContent=Math.min.apply(null,per);
+$('hl-genre').textContent=summary[0].genre;$('hl-count').textContent=summary[0].deep;
+}
+function heat(){
+var box=$('heat'),wrap=mk('div'),head=mk('div','ky-hrow');head.appendChild(mk('span','ky-hname',''));
+genres.forEach(function(g){head.appendChild(mk('span','ky-hhead',g.short));});wrap.appendChild(head);
+var tip=mk('div','ky-tip');tip.hidden=true;
+people.forEach(function(p){
+var b=mk('button','ky-hrow ky-hbtn');b.type='button';b.setAttribute('aria-pressed',p.person===cur?'true':'false');b.setAttribute('aria-label',p.person+'を選ぶ');
+b.appendChild(mk('span','ky-hname',p.short));
+genres.forEach(function(g){var s=scoreOf(p.person,g.genre);var c=mk('span','ky-cell',s?s.score:'');
+if(s)c.style.background='color-mix(in srgb, var(--accent) '+(Number(s.score)*12)+'%, transparent)';
+c.addEventListener('pointerenter',function(){tip.textContent=p.person+' × '+g.genre+':'+(s?s.score:'—')+' / 5';tip.hidden=false;var br=box.getBoundingClientRect(),cr=c.getBoundingClientRect();tip.style.left=Math.max(0,Math.min(cr.left-br.left-40,box.clientWidth-tip.offsetWidth-4))+'px';tip.style.top=(cr.bottom-br.top+4)+'px';});
+c.addEventListener('pointerleave',function(){tip.hidden=true;});
+b.appendChild(c);});
+b.addEventListener('click',function(){pick(p.person);});
+wrap.appendChild(b);});
+box.replaceChildren(wrap,tip);
+}
+function selector(){
+var sel=$('ky-person');sel.replaceChildren.apply(sel,people.map(function(p){return new Option(p.person,p.person);}));
+if(cur)sel.value=cur;sel.onchange=function(){pick(sel.value);};
+}
+function profile(){
+var p=people.find(function(x){return x.person===cur;});if(!p)return;
+$('profile').replaceChildren(mk('p','ky-pname',p.person),mk('p','ky-meta',p.years+' ・ '+p.field),mk('span','ky-chip',p.style),mk('p','ky-p',p.lesson));
+}
+function bars(){
+var wrap=mk('div');wrap.setAttribute('role','img');wrap.setAttribute('aria-label',cur+'のジャンル別スコア');
+genres.forEach(function(g){var s=scoreOf(cur,g.genre);var v=s?Number(s.score):0;var row=mk('div','ky-bar');row.appendChild(mk('span','',g.genre));
+var track=mk('div','ky-track'),fill=mk('div','ky-fill');fill.style.width=(v/5*100)+'%';track.appendChild(fill);row.appendChild(track);
+row.appendChild(mk('span','ky-num',s?s.score:'—'));wrap.appendChild(row);});
+$('bars').replaceChildren(wrap);
+}
+function stepList(){
+var list=$('steps');var mine=steps.filter(function(s){return s.person===cur;}).sort(function(a,b){return Number(a.order)-Number(b.order);});
+list.replaceChildren.apply(list,mine.map(function(s){var li=mk('li','ky-step'),top=mk('div');top.appendChild(mk('span','ky-chip',s.stage));top.appendChild(mk('span','ky-chip',s.genre));li.appendChild(top);li.appendChild(mk('p','ky-stitle',s.order+'. '+s.title));li.appendChild(mk('p','ky-sdetail',s.detail));return li;}));
+}
+function genreCards(){
+var box=$('genre-cards');var order=summary.map(function(r){return r.genre;});
+var sorted=genres.slice().sort(function(a,b){return order.indexOf(a.genre)-order.indexOf(b.genre);});
+box.replaceChildren.apply(box,sorted.map(function(g){var r=summary.find(function(x){return x.genre===g.genre;});var card=mk('div','ky-card');
+card.appendChild(mk('p','ky-gname',g.genre));card.appendChild(mk('p','ky-meta','深めた人 '+r.deep+'人 ・ 平均 '+r.avg.toFixed(1)));
+card.appendChild(mk('p','ky-text',g.what));card.appendChild(mk('p','ky-label','身につけると嬉しいこと'));card.appendChild(mk('p','ky-text',g.joy));
+card.appendChild(mk('p','ky-label','入口'));card.appendChild(mk('p','ky-text',g.entry));return card;}));
+}
+function roadmap(){
+var list=$('roadmap-list');var sorted=road.slice().sort(function(a,b){return Number(a.step)-Number(b.step);});
+list.replaceChildren.apply(list,sorted.map(function(s){var li=mk('li','ky-step');li.appendChild(mk('p','ky-stitle',s.step+'. '+s.title));li.appendChild(mk('p','ky-text',s.action));li.appendChild(mk('p','ky-label','主なジャンル'));li.appendChild(mk('p','ky-text',s.genres));li.appendChild(mk('p','ky-label','お手本'));li.appendChild(mk('p','ky-text',s.model));return li;}));
+}
+function pick(name){cur=name;heat();selector();profile();bars();stepList();}
+headline();genreCards();roadmap();if(cur)pick(cur);
+})();
+</script>
+</body>
+</html>
