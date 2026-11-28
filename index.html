@@ -43,6 +43,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-
 .ky-text{margin:0;line-height:1.6;font-size:13px}
 .ky-selrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .ky-select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:6px 10px}
+.ky-erow{grid-template-columns:9.5em repeat(3,minmax(0,1fr))}
+.ky-link{color:inherit;text-decoration:underline}
 .ky-foot{font-size:13px;color:var(--muted)}
 </style>
 </head>
@@ -73,6 +75,15 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-
 <h2 class="ky-h2">9つのジャンルと、それぞれの入口</h2>
 <p class="ky-note">深めた人が多い順に並べています。</p>
 <div class="ky-grid" id="genre-cards"></div>
+</section>
+<section class="ky-sec" id="eras">
+<h2 class="ky-h2">昭和・平成・令和でどう変わったか</h2>
+<p class="ky-p">昭和から令和にかけて重みが最も増したのは<b id="era-up-g">—</b>(+<span id="era-up">—</span>)、最も減ったのは<b id="era-down-g">—</b>(−<span id="era-down">—</span>)です。</p>
+<p class="ky-note">重み(1〜5)は、日本でその時代にそのジャンルが教養としてどれだけ重んじられたかをClaudeが見積もった目安で、測定値ではありません。行を選ぶと、時代ごとの様子が下に出ます。</p>
+<div class="ky-card" id="era-grid"></div>
+<div class="ky-card" id="era-notes"></div>
+<h3 class="ky-h3">節目となった出来事(出典つき)</h3>
+<ol class="ky-list" id="era-events"></ol>
 </section>
 <section class="ky-sec" id="roadmap">
 <h2 class="ky-h2">共通パターンから組んだ5ステップ</h2>
@@ -147,7 +158,40 @@ var list=$('roadmap-list');var sorted=road.slice().sort(function(a,b){return Num
 list.replaceChildren.apply(list,sorted.map(function(s){var li=mk('li','ky-step');li.appendChild(mk('p','ky-stitle',s.step+'. '+s.title));li.appendChild(mk('p','ky-text',s.action));li.appendChild(mk('p','ky-label','主なジャンル'));li.appendChild(mk('p','ky-text',s.genres));li.appendChild(mk('p','ky-label','お手本'));li.appendChild(mk('p','ky-text',s.model));return li;}));
 }
 function pick(name){cur=name;heat();selector();profile();bars();stepList();}
+// 時代×ジャンル
+var trends=D.era_trends||[],events=D.era_events||[];
+var eras=[];trends.slice().sort(function(a,b){return Number(a.era_order)-Number(b.era_order);}).forEach(function(t){if(eras.indexOf(t.era)<0)eras.push(t.era);});
+var curGenre=genres[0]?genres[0].genre:null;
+function trendOf(era,genre){return trends.find(function(x){return x.era===era&&x.genre===genre;});}
+function eraHeadline(){
+if(!trends.length||!genres.length)return;
+var diff=genres.map(function(g){var a=trendOf('昭和',g.genre),b=trendOf('令和',g.genre);return {genre:g.genre,change:(b?Number(b.level):0)-(a?Number(a.level):0)};});
+var max=Math.max.apply(null,diff.map(function(d){return d.change;})),min=Math.min.apply(null,diff.map(function(d){return d.change;}));
+function names(v){return diff.filter(function(d){return d.change===v;}).map(function(d){return d.genre;}).join('、');}
+$('era-up-g').textContent=names(max);$('era-up').textContent=max;$('era-down-g').textContent=names(min);$('era-down').textContent=Math.abs(min);
+}
+function eraGrid(){
+var wrap=mk('div'),head=mk('div','ky-hrow ky-erow');head.appendChild(mk('span','ky-hname',''));eras.forEach(function(e){head.appendChild(mk('span','ky-hhead',e));});wrap.appendChild(head);
+genres.forEach(function(g){var b=mk('button','ky-hrow ky-erow ky-hbtn');b.type='button';b.setAttribute('aria-pressed',g.genre===curGenre?'true':'false');b.setAttribute('aria-label',g.genre+'を選ぶ');
+b.appendChild(mk('span','ky-hname',g.genre));
+eras.forEach(function(e){var t=trendOf(e,g.genre);var c=mk('span','ky-cell',t?t.level:'');if(t)c.style.background='color-mix(in srgb, var(--accent) '+(Number(t.level)*12)+'%, transparent)';b.appendChild(c);});
+b.addEventListener('click',function(){curGenre=g.genre;eraGrid();eraNotes();});wrap.appendChild(b);});
+$('era-grid').replaceChildren(wrap);
+}
+function eraNotes(){
+var kids=[mk('p','ky-pname',curGenre)];
+eras.forEach(function(e){var t=trendOf(e,curGenre);if(!t)return;kids.push(mk('p','ky-label',e+' ・ 重み '+t.level));kids.push(mk('p','ky-text',t.note));});
+var box=$('era-notes');box.replaceChildren.apply(box,kids);
+}
+function eraEvents(){
+var list=$('era-events');var sorted=events.slice().sort(function(a,b){return Number(a.order)-Number(b.order);});
+list.replaceChildren.apply(list,sorted.map(function(s){var li=mk('li','ky-step'),top=mk('div');top.appendChild(mk('span','ky-chip',s.era));top.appendChild(mk('span','ky-chip',s.when));top.appendChild(mk('span','ky-chip',s.genre));li.appendChild(top);li.appendChild(mk('p','ky-text',s.event));
+var src=mk('p','ky-sdetail');src.appendChild(document.createTextNode('出典:'));var u=String(s.url||'');
+if(u.indexOf('https://')===0||u.indexOf('http://')===0){var a=mk('a','ky-link',s.source);a.href=u;a.target='_blank';a.rel='noopener';src.appendChild(a);}else{src.appendChild(mk('span','',s.source));}
+li.appendChild(src);return li;}));
+}
 headline();genreCards();roadmap();if(cur)pick(cur);
+eraHeadline();if(curGenre){eraGrid();eraNotes();}eraEvents();
 })();
 </script>
 </body>
