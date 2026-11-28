@@ -43,6 +43,10 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-
 .ky-text{margin:0;line-height:1.6;font-size:13px}
 .ky-selrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .ky-select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:6px 10px}
+.ky-srow{display:grid;grid-template-columns:8.2em minmax(0,1fr) 1.4em;gap:8px;align-items:center;margin-bottom:8px;font-size:13px}
+.ky-range{width:100%;min-width:0;margin:0;accent-color:var(--accent)}
+.ky-mtop{border-color:var(--fg)}
+.ky-btn{font:inherit;font-size:13px;color:inherit;background:none;border:1px solid var(--line);border-radius:var(--radius);padding:6px 12px;margin-top:12px;cursor:pointer}
 .ky-erow{grid-template-columns:9.5em repeat(3,minmax(0,1fr))}
 .ky-link{color:inherit;text-decoration:underline}
 .ky-foot{font-size:13px;color:var(--muted)}
@@ -55,6 +59,12 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-
 <p class="ky-lead">取り上げた<span id="hl-people">—</span>人は全員が<span id="hl-min">—</span>つ以上のジャンルを深めており、最も多くの人に共通するのは<b id="hl-genre">—</b>(<span id="hl-count">—</span>人)です。</p>
 <p class="ky-note">スコア(1〜5)は伝記的な事実をもとにClaudeが付けた編集上の目安で、測定値ではありません。4以上を「深めた」と数えています。人選が変われば結果も変わります。</p>
 </header>
+<section class="ky-sec" id="match">
+<h2 class="ky-h2">自分の関心から手本を探す</h2>
+<p class="ky-note">各ジャンルへの関心を1(低い)〜5(高い)で動かすと、関心の形が近い人物を上位3人まで表示します。一致度は、9ジャンルそれぞれの差を合計し、0〜100%に直したものです。</p>
+<div class="ky-card"><div id="match-inputs"></div><button type="button" class="ky-btn" id="match-reset">すべて3に戻す</button></div>
+<div class="ky-grid" id="match-result"></div>
+</section>
 <section class="ky-sec" id="map">
 <h2 class="ky-h2">誰がどのジャンルを深めたか</h2>
 <p class="ky-note">色が濃いほど深く取り組んだジャンルです。行を選ぶと、下の人物が切り替わります。</p>
@@ -158,6 +168,31 @@ var list=$('roadmap-list');var sorted=road.slice().sort(function(a,b){return Num
 list.replaceChildren.apply(list,sorted.map(function(s){var li=mk('li','ky-step');li.appendChild(mk('p','ky-stitle',s.step+'. '+s.title));li.appendChild(mk('p','ky-text',s.action));li.appendChild(mk('p','ky-label','主なジャンル'));li.appendChild(mk('p','ky-text',s.genres));li.appendChild(mk('p','ky-label','お手本'));li.appendChild(mk('p','ky-text',s.model));return li;}));
 }
 function pick(name){cur=name;heat();selector();profile();bars();stepList();}
+// 関心から手本を逆引き
+var interest={};
+function matchInputs(){
+var box=$('match-inputs');
+box.replaceChildren.apply(box,genres.map(function(g,i){if(typeof interest[g.genre]!=='number')interest[g.genre]=3;
+var row=mk('div','ky-srow'),id='ky-int-'+i,lab=mk('label','',g.genre);lab.setAttribute('for',id);
+var inp=mk('input','ky-range');inp.type='range';inp.min='1';inp.max='5';inp.step='1';inp.id=id;inp.value=String(interest[g.genre]);
+var num=mk('span','ky-num',interest[g.genre]);
+inp.addEventListener('input',function(){interest[g.genre]=Number(inp.value);num.textContent=inp.value;matchResult();});
+row.appendChild(lab);row.appendChild(inp);row.appendChild(num);return row;}));
+}
+function matchResult(){
+var box=$('match-result');
+var ranked=people.map(function(p){var gap=0,shared=[],grow=[];genres.forEach(function(g){var s=scoreOf(p.person,g.genre);var v=s?Number(s.score):0;gap+=Math.abs(interest[g.genre]-v);if(v>=4&&interest[g.genre]>=4)shared.push(g.short);if(v>=4&&interest[g.genre]<=2)grow.push(g.short);});
+return {p:p,match:Math.round((1-gap/(genres.length*4))*100),shared:shared,grow:grow};}).sort(function(a,b){return b.match-a.match;});
+box.replaceChildren.apply(box,ranked.slice(0,3).map(function(r,i){var card=mk('div',i===0?'ky-card ky-mtop':'ky-card');
+card.appendChild(mk('p','ky-stitle',(i+1)+'. '+r.p.person));
+card.appendChild(mk('p','ky-meta','一致度 '+r.match+'% ・ '+r.p.style));
+var track=mk('div','ky-track'),fill=mk('div','ky-fill');fill.style.width=r.match+'%';track.appendChild(fill);card.appendChild(track);
+card.appendChild(mk('p','ky-label','関心が重なるジャンル'));card.appendChild(mk('p','ky-text',r.shared.length?r.shared.join('、'):'なし'));
+card.appendChild(mk('p','ky-label','この人から広げられるジャンル'));card.appendChild(mk('p','ky-text',r.grow.length?r.grow.join('、'):'なし'));
+var btn=mk('button','ky-btn','この人の軌跡を見る');btn.type='button';btn.addEventListener('click',function(){pick(r.p.person);var t=$('person');if(t&&t.scrollIntoView)t.scrollIntoView({behavior:'smooth'});});card.appendChild(btn);
+return card;}));
+}
+$('match-reset').addEventListener('click',function(){interest={};matchInputs();matchResult();});
 // 時代×ジャンル
 var trends=D.era_trends||[],events=D.era_events||[];
 var eras=[];trends.slice().sort(function(a,b){return Number(a.era_order)-Number(b.era_order);}).forEach(function(t){if(eras.indexOf(t.era)<0)eras.push(t.era);});
@@ -191,6 +226,7 @@ if(u.indexOf('https://')===0||u.indexOf('http://')===0){var a=mk('a','ky-link',s
 li.appendChild(src);return li;}));
 }
 headline();genreCards();roadmap();if(cur)pick(cur);
+if(genres.length&&people.length){matchInputs();matchResult();}
 eraHeadline();if(curGenre){eraGrid();eraNotes();}eraEvents();
 })();
 </script>
